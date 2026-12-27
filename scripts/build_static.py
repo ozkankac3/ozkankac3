@@ -160,7 +160,7 @@ PROJECTS = [
     ("ads", "ADS Generator", "ENGINEERING AUTOMATION", ["Builds the document set that justifies an", "abnormally low bid in Turkish public tenders."],
      ["Python", "Excel", "SQLite"], "In use · private"),
     ("ihaleq", "ihaleQ", "ENGINEERING AUTOMATION", ["Matches contractors with Turkish public", "works tenders they can bid on, every morning."],
-     ["Python", "SQLite"], "Live · ihaleq.com"),
+     ["Python", "SQLite"], "Live"),
     ("metraj-ai", "Metraj AI", "ENGINEERING AUTOMATION", ["Room-by-room quantity takeoff with unit-price", "item checks and formula-driven workbooks."],
      ["Python", "Excel", "AutoCAD"], "Active development · private"),
     ("race", "RACE", "ENGINEERING AUTOMATION", ["Prepares construction tender packages: work", "items, unit prices and official documents."],
