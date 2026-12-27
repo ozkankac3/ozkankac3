@@ -79,7 +79,7 @@ FEATURES = [("Multi-agent management", "31 agents in one organisation"),
             ("Central control panel", "Live terminal overview"),
             ("Department structure", "10 department workspaces"),
             ("Web-based access", "Private, device-verified"),
-            ("Task & status tracking", "Per-agent progress state"),
+            ("Task & status tracking", "REQ Ledger, per-agent state"),
             ("System monitoring", "Sessions, quotas, disk")]
 
 
@@ -151,7 +151,7 @@ def badges():
 
 
 PROJECTS = [
-    ("closed-loop", "OZAI Closed Loop", "AI SYSTEMS", ["Task assurance for AI agents: evidence,", "independent QA and human approval gates."],
+    ("closed-loop", "REQ Ledger & Closed Loop", "AI SYSTEMS", ["Every request becomes a tracked requirement,", "closed only with evidence and independent QA."],
      ["Python", "SQLite"], "Tested package · private"),
     ("kervanify", "Kervanify", "AI SYSTEMS", ["An AI agent team that finds what you need,", "does the work and delivers the result."],
      ["JavaScript", "Supabase", "Cloudflare"], "Coming soon · kervanify.com"),
