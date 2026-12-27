@@ -124,11 +124,13 @@ I am a civil engineer with more than 25 years in construction, project control a
 <a href="#projects"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/ads-dark.svg"><img src="assets/projects/ads-light.svg" width="410" alt="ADS Generator: Builds the document set that justifies an abnormally low bid in Turkish public tenders. Python, Excel, SQLite. In use · private"></picture></a>
 <a href="https://ihaleq.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/ihaleq-dark.svg"><img src="assets/projects/ihaleq-light.svg" width="410" alt="ihaleQ: Matches contractors with Turkish public works tenders they can bid on, every morning. Python, SQLite. Live · ihaleq.com"></picture></a>
 <a href="#projects"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/metraj-ai-dark.svg"><img src="assets/projects/metraj-ai-light.svg" width="410" alt="Metraj AI: Room-by-room quantity takeoff with unit-price item checks and formula-driven workbooks. Python, Excel, AutoCAD. Active development · private"></picture></a>
+<a href="#projects"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/race-dark.svg"><img src="assets/projects/race-light.svg" width="410" alt="RACE: Prepares construction tender packages: work items, unit prices and official documents. Python, Flask, SQLite. Corporate system · confidential"></picture></a>
+<a href="#projects"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/rota-dark.svg"><img src="assets/projects/rota-light.svg" width="410" alt="ROTA: Tracks earthwork haulage with GPS and weighbridge data for progress payments. GPS, Weighbridge, Sensors. Corporate system · confidential"></picture></a>
 <a href="#projects"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/fund-radar-dark.svg"><img src="assets/projects/fund-radar-light.svg" width="410" alt="Fund Radar: Screens and scores Turkish investment funds, with automated HTML reports. Python, Playwright. Working tool · private"></picture></a>
 <a href="https://github.com/ozkankac3/kac-kac-support"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/kackac-dark.svg"><img src="assets/projects/kackac-light.svg" width="410" alt="KaçKaç: Football prediction league for groups of friends. Support and privacy site. iOS, Supabase. Public support site · open"></picture></a>
 </p>
 
-This list covers independent work. Corporate project-control systems are confidential and not shown.
+RACE and ROTA are corporate systems. Their code and data are confidential.
 
 ## Contact
 
