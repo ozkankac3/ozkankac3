@@ -24,35 +24,67 @@ def pulses(paths, seconds=7):
     return out
 
 
-def hero(name, w, h, title_lines, size, role_size, left, top, truss_y, bay, truss_end, layers):
-    """A steel truss whose joints carry on into a neural network."""
-    depth = 44
-    bottom = [(x, truss_y + depth) for x in range(-bay // 2, truss_end + 1, bay)]
-    upper = [(x + bay // 2, truss_y) for x, _ in bottom[:-1]]
-    steel = [(bottom[0], bottom[-1]), (upper[0], upper[-1])]
-    for i, u in enumerate(upper):
-        steel += [(bottom[i], u), (u, bottom[i + 1])]
+LOOP = 11  # seconds: the train crosses, then its signal runs through the network
+
+
+def signals(paths):
+    out = ""
+    for i, points in enumerate(paths):
+        d = "M" + " L".join(f"{x} {y}" for x, y in points)
+        colour = ["#4ADE80", "#60A5FA", "#C4B5FD"][i % 3]
+        t0, t1 = .56 + i * .035, .82 + i * .035
+        out += (f'<circle r="3.4" fill="{colour}" opacity="0">'
+                f'<animateMotion dur="{LOOP}s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" '
+                f'keyTimes="0;{t0:.3f};{t1:.3f};1" path="{d}"/>'
+                f'<animate attributeName="opacity" dur="{LOOP}s" repeatCount="indefinite" calcMode="discrete" '
+                f'values="0;1;0" keyTimes="0;{t0:.3f};{t1:.3f}"/></circle>')
+    return out
+
+
+def train(length):
+    """High-speed train facing right, tail at x=0, wheels on y=0."""
+    n = length
+    out = (f'<path d="M0 0V-20q0-5 5-5H{n-58}C{n-30} -25 {n-9} -13 {n} -4q2 4-5 4Z" fill="url(#train)"/>'
+           f'<path d="M0 -6.5H{n-6}" stroke="{BLUE}" stroke-width="2.6"/>'
+           f'<path d="M{n-55} -20.5C{n-39} -20 {n-29} -16 {n-22} -12H{n-51}Z" fill="{NAVY}"/>')
+    joints = [round((n - 62) / 2)] if n < 180 else [round((n - 62) * k / 3) for k in (1, 2)]
+    out += "".join(f'<rect x="{x}" y="-19" width="9" height="6.5" rx="1.6" fill="{NAVY}"/>'
+                   for x in range(9, n - 68, 14) if all(abs(x + 4.5 - j) > 7 for j in joints))
+    out += "".join(f'<path d="M{j} -24.5V0" stroke="{NAVY}" stroke-width="1.6" opacity=".7"/>' for j in joints)
+    return out + '<path d="M-46 -18H-8M-30 -10H-8" stroke="#93C5FD" stroke-width="1.8" opacity=".55" stroke-linecap="round"/>'
+
+
+def hero(name, w, h, title_lines, size, role_size, left, top, deck, bay, tower, tower_top, reach, cars, layers):
+    """A cable-stayed rail bridge whose cables carry on into a neural network."""
+    depth = 24
     net = [[(x, y) for y in ys] for x, ys in layers]
-    links = [(a, b) for a in (upper[-1], bottom[-1]) for b in net[0]]
-    links += [(a, b) for l, r in zip(net, net[1:]) for a in l for b in r]
+    step = (deck - tower_top) * .085
+    anchors = [(tower, round(tower_top + 10 + i * step, 1)) for i in range(5)]
 
     def lines(pairs, colour, width, opacity):
         d = "".join(f"M{a[0]} {a[1]}L{b[0]} {b[1]}" for a, b in pairs)
         return f'<path d="{d}" stroke="{colour}" stroke-width="{width}" opacity="{opacity}" fill="none"/>'
 
-    zigzag = [p for pair in zip(bottom, upper) for p in pair] + [bottom[-1]]
-    routes = [zigzag + [l[(k + j) % len(l)] for j, l in enumerate(net)] for k in range(3)]
-    routes += [upper + [l[-1 - k % len(l)] for l in net] for k in range(2)]
+    stays = [(a, (round(tower - reach * (1 - i * .18)), deck)) for i, a in enumerate(anchors)]
+    truss = [((x, deck), (x + bay / 2, deck + depth)) for x in range(-bay, tower, bay)]
+    truss += [((x + bay / 2, deck + depth), (x + bay, deck)) for x in range(-bay, tower, bay)]
+    entry = [(anchors[i % 5], n) for i, n in enumerate(net[0])] + [((tower, deck), n) for n in net[0]]
+    routes = [[(tower, deck)] + [l[(k + j) % len(l)] for j, l in enumerate(net)] for k in range(4)]
 
     body = f'<rect width="{w}" height="{h}" rx="18" fill="url(#bg)"/><g clip-path="url(#frame)">'
-    body += lines(steel, "#5B8DEF", 1.8, .6) + lines(links, "#A78BFA", 1, .32)
-    for x, _ in bottom[1:-1:3]:  # dimension line, as on a drawing sheet
-        body += f'<path d="M{x} {truss_y + depth + 12}v8" stroke="#5B8DEF" opacity=".6"/>'
-    body += f'<path d="M0 {truss_y + depth + 16}H{bottom[-1][0]}" stroke="#5B8DEF" opacity=".35"/>'
-    body += "".join(f'<rect x="{x-3}" y="{y-3}" width="6" height="6" fill="#93C5FD"/>' for x, y in bottom + upper)
+    body += lines(stays, "#93C5FD", 1.2, .6) + lines(entry, "#A78BFA", 1.1, .5)
+    body += lines([(a, b) for l, r in zip(net, net[1:]) for a in l for b in r], "#A78BFA", 1, .32)
+    body += f'<g clip-path="url(#track)">{lines(truss, "#5B8DEF", 1.3, .6)}</g>'
+    body += lines([((0, deck), (tower, deck)), ((0, deck + depth), (tower, deck + depth))], "#7FB0FF", 2.2, .95)
+    for x in range(tower - 3 * bay, 0, -4 * bay):
+        body += f'<path d="M{x-6} {deck+depth+1}h12l-2 {h-deck-depth}h-8z" fill="#5B8DEF" opacity=".5"/>'
+    # the train disappears behind the tower, where the network takes over
+    body += (f'<g clip-path="url(#track)"><g transform="translate({max(8, tower - reach - cars)} {deck - 2})">'
+             f'<g class="train">{train(cars)}</g></g></g>')
+    body += (f'<path d="M{tower-3} {tower_top-8}h6l5 {h-tower_top+8}h-16z" fill="#A9C9FF"/>')
     for i, (x, y) in enumerate(p for layer in net for p in layer):
         body += f'<circle class="node" style="animation-delay:-{i * .45:.2f}s" cx="{x}" cy="{y}" r="5" fill="#A78BFA"/>'
-    body += pulses(routes) + "</g>"
+    body += signals(routes) + "</g>"
 
     for i, line in enumerate(title_lines):
         body += text(left, top + i * size * 1.16, line, size, "url(#ink)", 700, extra='letter-spacing="-.5"')
@@ -63,10 +95,15 @@ def hero(name, w, h, title_lines, size, role_size, left, top, truss_y, bay, trus
     style = (".role{opacity:0;animation:role 16s infinite both}"
              "@keyframes role{0%{opacity:0;transform:translateY(8px)}3%,22%{opacity:1;transform:none}"
              "25%,100%{opacity:0;transform:translateY(-8px)}}"
+             f".train{{animation:ride {LOOP}s linear infinite}}@keyframes ride{{0%{{transform:translateX({-cars - 10 - max(8, tower - reach - cars)}px)}}"
+             f"62%,100%{{transform:translateX({tower + 50 - max(8, tower - reach - cars)}px)}}}}"
              ".node{animation:glow 3.6s ease-in-out infinite}@keyframes glow{50%{fill:#4ADE80}}"
              "@media(prefers-reduced-motion:reduce){.first{opacity:1}}")
     defs = BACKDROP + (
         f'<clipPath id="frame"><rect width="{w}" height="{h}" rx="18"/></clipPath>'
+        f'<clipPath id="track"><rect width="{tower}" height="{h}"/></clipPath>'
+        '<linearGradient id="train" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/>'
+        '<stop offset="1" stop-color="#C7D8F5"/></linearGradient>'
         f'<linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{w * .6:.0f}" y2="0" spreadMethod="reflect">'
         '<stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#93C5FD"/>'
         '<stop offset="1" stop-color="#C4B5FD"/>'
@@ -193,10 +230,10 @@ def projects():
 
 
 if __name__ == "__main__":
-    hero("hero.svg", 860, 300, ["Welcome to", "Özkan KAÇ's GitHub"], 46, 20, 40, 72, 218, 56, 480,
-         [(590, [196, 240, 284]), (670, [130, 178, 226, 274]), (750, [70, 126, 182, 238]), (825, [100, 160, 220])])
-    hero("hero-mobile.svg", 400, 320, ["Welcome to", "Özkan KAÇ's GitHub"], 36, 17, 22, 60, 226, 40, 170,
-         [(240, [200, 240, 280]), (310, [180, 218, 256, 294]), (375, [200, 240, 280])])
+    hero("hero.svg", 860, 300, ["Welcome to", "Özkan KAÇ's GitHub"], 46, 20, 40, 66, 232, 40, 545, 34, 135, 230,
+         [(625, [80, 136, 192, 248]), (698, [52, 106, 160, 214, 268]), (768, [80, 136, 192, 248]), (828, [118, 164, 210])])
+    hero("hero-mobile.svg", 400, 320, ["Welcome to", "Özkan KAÇ's GitHub"], 36, 17, 22, 56, 262, 32, 226, 176, 80, 140,
+         [(275, [196, 236, 276]), (328, [182, 218, 254, 290]), (378, [196, 236, 276])])
     ozai("ozai.svg", 860, 392, False)
     ozai("ozai-mobile.svg", 400, 750, True)
     badges()
